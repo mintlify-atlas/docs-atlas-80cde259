@@ -1,0 +1,107 @@
+---
+title: "Contributing to Petdex: conventions and codebase"
+description: "Learn how to open a pull request, follow Petdex coding conventions, and find your way around the repository before writing your first line of code."
+---
+
+Petdex welcomes contributions of all sizes — from fixing a typo to shipping a new feature. The project uses [Bun](https://bun.sh) as its runtime, [Biome](https://biomejs.dev) for linting and formatting, and conventional commits for a clean history. Read this page to understand the conventions and where different parts of the codebase live before you start.
+
+## Opening a pull request
+
+Pull requests are always welcome. If you're working on something non-trivial, open an issue first to align on scope. For smaller fixes — typos, copy changes, accessibility improvements — you can skip straight to a PR.
+
+<Steps>
+  <Step title="Fork and clone">
+    Fork the [Petdex repository](https://github.com/crafter-station/petdex) and clone your fork. Then install dependencies:
+
+    ```bash
+    bun install
+    ```
+  </Step>
+
+  <Step title="Start the dev server">
+    For most UI and front-end work, mock mode is all you need:
+
+    ```bash
+    bun run dev:mock
+    ```
+
+    See [Local development](/local-development) for details on mock mode and full local dev with real services.
+  </Step>
+
+  <Step title="Make your changes">
+    Write code, following the conventions below. Run `bun run check` before committing to catch lint and formatting issues early.
+  </Step>
+
+  <Step title="Commit and open a PR">
+    Use a conventional commit message (see [Commit style](#commit-style)) and open a pull request against `main`. Describe what changed and why.
+  </Step>
+</Steps>
+
+## Coding conventions
+
+### Runtime
+
+Always use **Bun** — never `npm install` or `yarn`. Bun is the required runtime for all scripts, tests, and the dev server.
+
+### Lint and format
+
+Petdex uses [Biome](https://biomejs.dev) for both linting and formatting.
+
+```bash
+bun run check     # lint and format check
+bun run format    # auto-fix formatting issues
+```
+
+Fix all reported issues before opening a PR. The CI pipeline runs `bun run check` automatically.
+
+### Commit style
+
+Petdex follows [Conventional Commits](https://www.conventionalcommits.org/). Use one of these prefixes:
+
+| Prefix | When to use |
+|--------|-------------|
+| `feat:` | New user-facing feature |
+| `fix:` | Bug fix |
+| `docs:` | Documentation only |
+| `refactor:` | Code change with no behavior change |
+| `chore:` | Tooling, dependencies, scripts |
+| `test:` | Tests only |
+
+Example: `feat: add dark mode toggle to pet detail page`
+
+### Tests
+
+Run the test suite with:
+
+```bash
+bun test
+```
+
+Add tests for any logic in `src/lib/` when it's practical to do so.
+
+## Where to look
+
+<CardGroup cols={2}>
+  <Card title="UI components" icon="layout-panel-left" href="#ui-components">
+    `src/components/` — shared React components used across the app.
+  </Card>
+  <Card title="Pages" icon="file" href="#pages">
+    `src/app/[locale]/` — Next.js app router pages, all locale-aware.
+  </Card>
+  <Card title="API routes" icon="plug" href="#api-routes">
+    `src/app/api/` — server-side route handlers.
+  </Card>
+  <Card title="Database schema" icon="database" href="#database-schema">
+    `src/lib/db/schema.ts` — the full Drizzle ORM schema.
+  </Card>
+  <Card title="i18n strings" icon="globe" href="#i18n-strings">
+    `src/i18n/messages/` — translation files for `en`, `es`, and `zh`.
+  </Card>
+  <Card title="Mock stubs" icon="flask-conical" href="#mock-stubs">
+    `src/lib/mock/` — Clerk, PGlite, and Upstash shims for mock mode.
+  </Card>
+</CardGroup>
+
+## Open issues
+
+Browse the [issue tracker](https://github.com/crafter-station/petdex/issues) for open bugs and feature requests. Issues labeled `good first issue` are a great starting point if you're new to the codebase.

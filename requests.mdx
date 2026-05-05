@@ -1,0 +1,85 @@
+---
+title: "Request pets you want to see added to Petdex"
+description: "Submit pet ideas to the community wishlist, upvote requests from other users, and get notified when a creator fulfils your request."
+---
+
+The requests queue at `/requests` is Petdex's community wishlist. If a pet you want doesn't exist in the gallery yet, you can request it. Other users can upvote your request to signal demand, and the most-upvoted requests rise to the top of the curation list. When a creator submits a matching pet and an admin links it to the request, you receive a notification that it has been fulfilled.
+
+## Submitting a request
+
+<Steps>
+  <Step title="Sign in">
+    You must be signed in to submit a request. Click **Sign in** in the top navigation if you haven't yet.
+  </Step>
+
+  <Step title="Describe the pet you want">
+    On the `/requests` page, find the **Request a pet** form. Type a description of the companion you want to see — include the character, theme, or vibe. The more specific you are, the easier it is for creators to understand what you have in mind.
+
+    Example descriptions from the form placeholder:
+
+    > *a Studio Ghibli chinchilla, a sleepy axolotl coder, Spider-Pig*
+  </Step>
+
+  <Step title="Add a reference image (optional)">
+    You can attach a reference image (PNG, JPG, or WebP, up to 4 MB) to give creators a visual target. Reference images are hidden from other users until an admin reviews and approves them. A **Image in review** badge appears on your request while the image is pending.
+  </Step>
+
+  <Step title="Submit">
+    Click **Request pet**. If the system detects a similar existing request based on your description, your submission is automatically converted into an upvote on that request instead of creating a duplicate. When this happens, you see a message like:
+
+    > *Upvoted existing request for "sleepy axolotl coder". Now at 4 votes.*
+
+    If no similar request exists, a new entry is created and immediately visible in the queue.
+  </Step>
+</Steps>
+
+## Similarity matching and deduplication
+
+When you submit a request, Petdex compares your description against existing open requests using text embeddings. If a sufficiently similar request already exists, your submission is treated as an upvote rather than a new entry. This keeps the queue clean and concentrates votes on the same idea rather than splitting them across near-identical requests.
+
+<Note>
+  Similarity matching only applies to open requests. If a previous request was fulfilled or dismissed, your submission creates a new open request.
+</Note>
+
+## Upvoting requests
+
+You can upvote any open request you would like to see fulfilled — not just your own. Upvotes are visible on each request card and sort the queue by default. To upvote, click the vote button on a request card. You must be signed in to vote.
+
+Each user can vote on a given request once. Your vote is recorded in the `petRequestVotes` table and cannot be cast twice for the same request.
+
+## Request statuses
+
+| Status | Meaning |
+|---|---|
+| `open` | The request is active and accepting upvotes. |
+| `fulfilled` | A pet matching the request has been approved and linked to it. |
+| `dismissed` | An admin closed the request without fulfilling it (for example, because it is out of scope or a duplicate of an existing pet). |
+
+Fulfilled requests show a thumbnail of the pet that was created. Open and fulfilled requests are both visible in the queue; use the **Fulfilled** sort tab to see completed requests separately.
+
+## How a request gets fulfilled
+
+When a creator submits a pet that matches an open request, an admin links the pet's `slug` to the request in the admin panel. This sets the request status to `fulfilled` and stores the `fulfilledPetSlug` on the request record. The user who originally submitted the request receives a `request_fulfilled` notification with a link to the newly live pet.
+
+<Tip>
+  If you submitted a request, you can check its status at any time by visiting `/requests` and searching for your description. Fulfilled requests show the linked pet directly on the card.
+</Tip>
+
+## Browsing and searching requests
+
+The `/requests` page loads up to 80 requests sorted by upvote count. Use the sort tabs and search bar to navigate the queue:
+
+<CardGroup cols={2}>
+  <Card title="Top voted" icon="arrow-up">
+    Default view. Requests sorted by `upvoteCount` descending — most-wanted at the top.
+  </Card>
+  <Card title="Newest" icon="clock">
+    Sort by submission date to see recently added requests.
+  </Card>
+  <Card title="Fulfilled" icon="check">
+    Filter to show only fulfilled requests and browse what has already been built.
+  </Card>
+  <Card title="Search" icon="magnifying-glass">
+    Type in the search box to find requests by keyword. Matches against the request description.
+  </Card>
+</CardGroup>

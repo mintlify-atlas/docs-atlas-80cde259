@@ -1,0 +1,110 @@
+---
+title: "Petdex accounts, profiles, and your pet collection"
+description: "Sign in, customise your public profile, manage submitted pets at /my-pets, track approval notifications, and set your preferred language."
+---
+
+Your Petdex account is the hub for everything you create and collect on the platform. Once you sign in you get a public profile page, a dashboard to track submissions, a notification bell for review outcomes, and language settings — all tied to the same account. This page covers each of those areas from the user perspective.
+
+## Signing in
+
+Petdex uses Clerk for authentication. Click **Sign in** in the top navigation to see the available sign-in options. You can authenticate with GitHub, Google, or a verified email address. No separate registration step is needed — your account is created automatically on your first sign-in.
+
+<Info>
+  You must be signed in to submit a pet, pin featured pets, upvote requests, or like pets in the gallery.
+</Info>
+
+## Your public profile
+
+After you sign in, your profile is accessible at `/u/<handle>`. Anyone can visit this URL without an account.
+
+### Profile fields
+
+Your profile displays the following information:
+
+| Field | What it shows |
+|---|---|
+| **Display name** | Your chosen name, up to 48 characters. Falls back to your Clerk username if not set. |
+| **Handle** (`@username`) | Your unique `@handle`, between 3 and 30 lowercase alphanumeric characters, hyphens, and underscores. Used in your profile URL. |
+| **Bio** | A short free-text description shown below your name. |
+| **Pinned pets** | Up to 6 of your approved pets that you have chosen to highlight at the top of your profile. |
+
+To edit your display name, handle, or bio, open your profile page while signed in and click **Edit profile**.
+
+### Handle rules
+
+Handles must be lowercase and can contain letters, numbers, hyphens, and underscores. They must start and end with a letter or number. A number of paths are reserved (such as `admin`, `submit`, and `leaderboard`) and cannot be used as handles.
+
+### Pinned pets
+
+On your profile, you can pin up to 6 of your approved pets to a featured section at the top of the page. Pinned pets appear before the rest of your collection and are shown in the order you set them.
+
+To pin a pet, go to your profile page while signed in and click the pin button on any pet card. You can reorder pinned pets by dragging them. To unpin, click the pin button again.
+
+<Note>
+  Only approved pets can be pinned. If a previously pinned pet is later removed from the gallery, it is automatically dropped from your pinned list.
+</Note>
+
+## Managing your submissions at /my-pets
+
+The `/my-pets` page is your private submission dashboard. It lists every pet you have submitted, regardless of status.
+
+### Submission statuses
+
+| Status | Meaning |
+|---|---|
+| `pending` | Your pet is in the review queue. |
+| `approved` | Your pet is live in the gallery. |
+| `rejected` | Your pet was not approved. The reason is shown on the card. |
+
+### Editing an approved pet
+
+You can submit text edits to the `displayName`, `description`, and `tags` of any approved pet from `/my-pets`. Click **Edit name & description** on the pet card to open the edit form.
+
+Edits go back through admin review. The live gallery page continues to show the current approved values until the edit is accepted. If an edit is rejected, the rejection reason is shown on the card and you can revise and resubmit.
+
+<Warning>
+  Spritesheet and zip changes cannot be made through the edit flow. To update the artwork, submit a fresh package through `/submit` — this re-runs the deduplication and validation pipeline.
+</Warning>
+
+### Pending edit statuses
+
+When you have an edit in flight, the pet card in `/my-pets` shows the current state:
+
+| State | What it means |
+|---|---|
+| **Pending review** | Your edit is in the admin queue. |
+| **Edit rejected** | The edit was not approved. The reason is shown. Click **Try again** to reopen the form. |
+
+You can also withdraw a pending edit at any time. Withdrawing discards the submitted changes and restores the card to the current approved values.
+
+## Notifications
+
+The bell icon in the top navigation shows unread notifications. Petdex sends a notification for each of the following events:
+
+| Notification type | Triggered when |
+|---|---|
+| `pet_approved` | Your submitted pet is approved and goes live. |
+| `pet_rejected` | Your submitted pet is rejected. |
+| `edit_approved` | A pending text edit on one of your pets is approved. |
+| `edit_rejected` | A pending text edit on one of your pets is rejected. |
+| `feedback_replied` | The Petdex team replies to feedback you submitted. |
+| `request_fulfilled` | A pet request you submitted has been fulfilled. |
+
+Clicking a notification takes you directly to the relevant page (your pet, the feedback thread, or the fulfilled request).
+
+## Language preference
+
+Petdex is available in English (`en`), Spanish (`es`), and Chinese (`zh`). Your preferred language is stored on your profile and applies across the site. To change it, open the **Language** menu in the site header and select your preferred option.
+
+## Sending feedback
+
+A **Feedback** button appears in the bottom corner of every page. Click it to open the feedback widget and choose a category:
+
+| Category | Use for |
+|---|---|
+| **Suggest** | Feature requests or ideas for improving Petdex. |
+| **Bug** | Something that isn't working correctly. |
+| **Praise** | Positive feedback. |
+| **Other** | Anything that doesn't fit the other categories. |
+
+You can optionally include your email address if you want a reply. Submitted feedback goes into the Petdex team inbox. If you are signed in, you can track replies from your team at `/my-feedback`.

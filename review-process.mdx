@@ -1,0 +1,116 @@
+---
+title: "Pet review and approval process explained"
+description: "How Petdex moderates submitted pets: the status lifecycle, what admins check, how rejections work, and how to edit an approved pet."
+---
+
+Every pet submitted to Petdex goes through a manual review before it appears in the gallery. This page explains the status lifecycle from submission to approval, what admins look for, what happens if a pet is rejected, and how the edit cycle works once a pet is live.
+
+## Status lifecycle
+
+A pet moves through the following statuses:
+
+```
+submitted → pending → approved
+                   ↘ rejected
+```
+
+| Status | Meaning |
+|--------|---------|
+| `pending` | The pet has been submitted and is waiting for admin review. It is not visible in the gallery. |
+| `approved` | The pet passed review and is live in the gallery. Anyone can install it. |
+| `rejected` | The pet did not pass review. You receive an email with the reason and can fix and resubmit. |
+
+You can see the current status of all your submissions at `/my-pets`.
+
+## What admins review
+
+Admins check three things when they review a submission:
+
+1. **Spritesheet quality.** The spritesheet must be recognizable as an animated pet and meet the minimum 256×256 size requirement. Blurry, broken, or empty spritesheets are rejected.
+2. **`pet.json` validity.** The file must be valid JSON with a meaningful `displayName` and `description`. Placeholder text like "Untitled pet" may prompt a rejection asking you to add real metadata.
+3. **Content policy.** Pets that contain offensive imagery, clear trademark infringement, or content that violates Petdex's community guidelines are rejected.
+
+<Info>
+  Review times vary depending on submission volume. You will be notified by email as soon as a decision is made — you do not need to check `/my-pets` repeatedly.
+</Info>
+
+## Rejection
+
+If your pet is rejected, you receive an email that includes the rejection reason. The reason is also stored on your pet record and visible on the `/my-pets` page next to the rejected entry.
+
+To resubmit after a rejection:
+
+1. Fix the issue described in the rejection reason (for example, regenerate a larger spritesheet or update `pet.json`).
+2. Run `npx petdex submit <folder>` again. The CLI detects that you already submitted this pet and asks how you want to handle the duplicate. Choose **Submit all anyway** to create a fresh submission with the corrected files.
+
+<Note>
+  A resubmission creates a new entry with a new slug (e.g. `boba-2`). The original rejected entry is not updated in place. If you want the original slug, contact support before resubmitting.
+</Note>
+
+## Approval
+
+When a pet is approved:
+
+- It becomes visible in the gallery at `petdex.crafter.run/pets/<slug>`.
+- Your credit name (from your account) appears on the pet's detail page.
+- Anyone can install it with `npx petdex install <slug>`.
+- You receive an approval email with a link to the live pet page.
+
+## Editing an approved pet
+
+After approval, you can submit text edits to your pet's `displayName`, `description`, and `tags` from the `/my-pets` page. Sprite and zip changes are not editable in place — those changes require a fresh submission so the full validation pipeline runs again.
+
+Text edits go through a separate re-approval cycle:
+
+1. You submit the edit on `/my-pets`. The current approved text remains live while the edit is pending.
+2. Your pet shows a **pending edit** badge on `/my-pets` to indicate an edit is in flight.
+3. Admins review the proposed changes. If approved, the live text updates immediately. If rejected, the reason is shown and the current text stays unchanged.
+
+The fields that can be in a pending edit state are `pendingDisplayName`, `pendingDescription`, and `pendingTags`. When all three are `null`, no edit is in flight and the pet has no pending changes.
+
+## Pet source
+
+Every pet has a `source` value that describes how it entered the catalog:
+
+| Source | Description |
+|--------|-------------|
+| `submit` | Uploaded through the normal submission flow by the owner. |
+| `discover` | Added by a Petdex admin on behalf of the original creator, who hasn't claimed it yet. The gallery shows a small **discovered** chip on these pets. |
+| `claimed` | Was `discover` and the original author has since signed in and claimed ownership through `/my-pets`. It now behaves like a normal submission. |
+
+If your pet was added by an admin under `discover` and you are the original author, you can claim it from `/my-pets` to take ownership and enable editing.
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="How long does review take?">
+    There is no fixed SLA. Most submissions are reviewed within a few days. You will receive an email as soon as a decision is made.
+  </Accordion>
+
+  <Accordion title="Can I appeal a rejection?">
+    Yes. If you believe your pet was rejected in error, fix the issue described in the rejection reason and resubmit. If you think the rejection itself was a mistake, open an issue at [github.com/crafter-station/petdex](https://github.com/crafter-station/petdex) and reference your submission slug.
+  </Accordion>
+
+  <Accordion title="What does 'pending edit' mean on my-pets?">
+    You submitted a text edit (display name, description, or tags) that is waiting for admin review. The currently approved text is still live in the gallery. Once the admin approves the edit, the live text updates. If rejected, the reason is shown and no changes are made.
+  </Accordion>
+
+  <Accordion title="Can I delete an approved pet?">
+    Reach out via the feedback form or open a GitHub issue. Admins can remove pets from the gallery on request.
+  </Accordion>
+
+  <Accordion title="My pet was added as 'discover' — how do I claim it?">
+    Sign in with the account associated with the original creator, then visit `/my-pets`. Discovered pets that match your account will show a **Claim** button.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Submission guide" icon="upload" href="/submission-guide">
+    Step-by-step instructions for submitting via the CLI or browser.
+  </Card>
+  <Card title="Pet package format" icon="file-code" href="/pet-package-format">
+    The full reference for `pet.json` fields and spritesheet requirements.
+  </Card>
+</CardGroup>

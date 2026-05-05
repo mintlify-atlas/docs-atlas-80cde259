@@ -1,0 +1,83 @@
+---
+title: "Run Petdex locally for development"
+description: "Start Petdex on your machine in mock mode (no credentials needed) or with real services, and learn which scripts are available for common development tasks."
+---
+
+Petdex supports two local development modes. **Mock mode** spins up the app with an in-memory database and stubbed services — no credentials, no `.env.local`, no external accounts. **Full local dev** connects to real services using your own credentials and is intended for maintainers. Start with mock mode for most UI and front-end work.
+
+## Mock mode (no credentials needed)
+
+Mock mode is the fastest way to get the app running. Install dependencies, then start the dev server:
+
+```bash
+bun install
+bun run dev:mock
+```
+
+Open [http://localhost:3000](http://localhost:3000). You are automatically signed in as `contributor@petdex.local` and the gallery is seeded with around 12 pets, so the home page, pet detail pages, search, and `/my-pets` all render without any setup.
+
+### What works in mock mode
+
+- Home page, gallery, and pet detail pages
+- Search and `/my-pets`
+- Sign-in flows (bypassed — you're always the mock user)
+- Rate-limited routes (always succeed)
+
+### What does not work in mock mode
+
+- Real OAuth (no Clerk dashboard)
+- Real file uploads (presigned URLs return placeholders)
+- Outbound emails (Resend calls are skipped)
+- AI features (`auto-tag`, pet sound) — these require live API keys
+- Background jobs that call OpenAI or ElevenLabs
+
+<Note>
+  If your change depends on one of the services that mock mode skips, you need full local dev (see below).
+</Note>
+
+### How mock mode works
+
+Mock mode patches external services with local stubs so nothing leaves your machine:
+
+| Service | How it's mocked |
+|---------|-----------------|
+| Postgres | `@electric-sql/pglite` in-memory database, schema migrated from `drizzle/`, seeded from `pets/ideas.json` |
+| Clerk | webpack alias swaps `@clerk/nextjs` and `@clerk/nextjs/server` for stubs in `src/lib/mock/` that return a fixed signed-in user |
+| Upstash Redis | `Ratelimit#limit` is patched to always return `success: true` |
+| OpenAI / ElevenLabs / Resend | Not invoked — these features are admin-triggered and skipped in mock mode |
+
+To extend mock coverage (for example, to stub R2 uploads), add a shim in `src/lib/mock/` and gate it behind `IS_MOCK` from `src/lib/mock/index.ts`.
+
+## Full local dev (with real services)
+
+If you have access to a Petdex staging environment, copy `.env.example` to `.env.local`, fill in real values, and run the dev server without the `:mock` suffix:
+
+```bash
+cp .env.example .env.local
+# fill in .env.local with real credentials
+bun dev
+```
+
+<Warning>
+  Full local dev requires real credentials for Postgres, Clerk, R2, Upstash, Resend, and the AI services. This path is for maintainers and trusted collaborators with access to a staging environment.
+</Warning>
+
+## Available scripts
+
+All scripts run with `bun run <script>`.
+
+| Script | What it does |
+|--------|--------------|
+| `dev` | Start the Next.js dev server with real services |
+| `dev:mock` | Start the dev server in mock mode (no credentials needed) |
+| `build` | Production build via `next build` |
+| `check` | Run Biome lint and format checks |
+| `format` | Auto-fix formatting issues with Biome |
+| `generate-assets` | Generate static assets (spritesheets, packs) |
+| `auto-tag` | Run the AI auto-tagging script against the database |
+| `i18n:check` | Check translation files for missing or extra keys |
+| `test` | Run the test suite with `bun test` |
+
+<Tip>
+  Run `bun run check` before every commit to catch lint and formatting issues before CI does.
+</Tip>

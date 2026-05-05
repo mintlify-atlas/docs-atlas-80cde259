@@ -1,0 +1,107 @@
+{
+  "projectType": "saas",
+  "projectName": "Petdex",
+  "projectDescription": "A public gallery and distribution platform for animated Codex-compatible pets, with a CLI for installing and submitting pets from the terminal.",
+  "theme": "almond",
+  "primaryColor": "#2a3393",
+  "lightColor": "#8e94cc",
+  "darkColor": "#ced0e5",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "create-a-pet"
+            ]
+          },
+          {
+            "group": "Browsing & Installing",
+            "pages": [
+              "gallery",
+              "collections",
+              "install-a-pet"
+            ]
+          },
+          {
+            "group": "Submitting Pets",
+            "pages": [
+              "submission-guide",
+              "pet-package-format",
+              "review-process"
+            ]
+          },
+          {
+            "group": "Community",
+            "pages": [
+              "accounts-and-profiles",
+              "requests",
+              "leaderboard"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing",
+              "local-development",
+              "i18n"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/authentication",
+              "cli/commands",
+              "cli/configuration",
+              "cli/troubleshooting"
+            ]
+          },
+          {
+            "group": "API",
+            "pages": [
+              "api/manifest",
+              "api/submit"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Public gallery of approved animated Codex-compatible pets with preview of all animation states",
+    "CLI tool (npx petdex) for installing, browsing, and submitting pets from the terminal",
+    "Browser-based pet submission with validation, ZIP upload, and admin review workflow",
+    "Pet collections curated by admins or community members",
+    "Leaderboard ranking pets by installs, downloads, and likes",
+    "Pet request queue — users upvote pet ideas they'd like to see made",
+    "OAuth 2.0 + PKCE authentication via Clerk with OS keychain token storage",
+    "AI-powered auto-tagging and semantic similarity search using OpenAI embeddings",
+    "Agent skill for Claude Code / Codex integration (install/submit via natural language)",
+    "i18n support for English, Spanish, and Chinese"
+  ],
+  "publicApiSurface": [
+    "GET /api/manifest — slim public pet manifest (slug, displayName, kind, asset URLs)",
+    "GET /api/manifest/full — full authenticated manifest with tags, vibes, descriptions",
+    "POST /api/cli/submit — presign R2 upload URLs for a pet submission (auth required)",
+    "POST /api/cli/submit/register — register a completed pet upload as pending (auth required)",
+    "POST /api/cli/submit/check — check which candidate slugs the user already owns (auth required)",
+    "GET /api/cli/auth-config — fetch current OAuth issuer and client ID for CLI",
+    "GET /api/pets/[slug] — pet detail data",
+    "GET /api/pets/search — search pets by query",
+    "GET /api/pets/random — random approved pet",
+    "petdex install <slug> — install a pet into ~/.codex/pets/<slug>/",
+    "petdex submit <path> — submit a pet folder, zip, or bulk parent directory",
+    "petdex list — list all approved pets",
+    "petdex login / logout / whoami — OAuth authentication commands"
+  ]
+}

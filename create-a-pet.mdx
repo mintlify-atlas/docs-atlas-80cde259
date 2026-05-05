@@ -1,0 +1,104 @@
+---
+title: "Create and share your own Codex pet"
+description: "Use the Hatch Pet skill inside Codex Desktop to generate a fully animated companion, then submit it to the Petdex gallery with one CLI command."
+---
+
+Codex Desktop ships a built-in skill called **Hatch Pet** that generates a fully animated companion — nine states, 1536×1872 pixels — from a short text description. Once Codex has generated your pet, you submit it to Petdex with a single command and it becomes installable by anyone. This page walks through the complete flow, from installing the skill to sharing your finished pet.
+
+<Steps>
+  <Step title="Install the Hatch Pet skill">
+    Open **Codex Desktop** and click **Skills** in the top navbar. Find **Hatch Pet** and install it.
+
+    The skill teaches Codex how to generate a spritesheet and the accompanying `pet.json` descriptor. You only need to install it once.
+
+    <Info>
+      Don't have Codex Desktop? Download it from [openai.com/codex](https://openai.com/codex). The Hatch Pet skill requires an active Codex session with generation credits.
+    </Info>
+  </Step>
+
+  <Step title="Describe your pet">
+    In any Codex chat, type `/pet` followed by a description of what you want:
+
+    ```
+    /pet a tiny otter sipping bubble tea
+    ```
+
+    Codex interprets your description, generates the spritesheet, and writes two files to disk:
+
+    - `~/.codex/pets/<slug>/pet.json` — metadata: name, 9 animation states, frame durations
+    - `~/.codex/pets/<slug>/spritesheet.webp` — the full pixel-art sprite sheet
+
+    The generation takes a minute or two depending on your connection and Codex load.
+
+    <Tip>
+      Specifics travel further. "A tiny sock elf with green eyes" produces a more distinct pet than "a creature". See the tips section below for more guidance.
+    </Tip>
+  </Step>
+
+  <Step title="Activate your new pet">
+    After generation completes, restart Codex and go to **Settings → Appearance → Pets**. Your new pet will appear under **Custom pets** — click **Select** to activate it.
+
+    Use `/pet` in any Codex chat to wake your pet or tuck it away.
+  </Step>
+
+  <Step title="Submit to Petdex">
+    Once you're happy with your pet, submit it so others can install it:
+
+    ```bash
+    npx petdex submit ~/.codex/pets/<slug>
+    ```
+
+    If you haven't signed in yet, the CLI will prompt you to authenticate first:
+
+    ```bash
+    npx petdex login
+    npx petdex submit ~/.codex/pets/<slug>
+    ```
+
+    You can also bulk-submit all pets in one go:
+
+    ```bash
+    npx petdex submit ~/.codex/pets
+    ```
+
+    After submission, your pet enters the review queue as `pending`. You'll receive an email when it's approved or if it's rejected (with a reason). Once approved, anyone can install it with:
+
+    ```bash
+    npx petdex install <slug>
+    ```
+  </Step>
+</Steps>
+
+## What makes a great pet
+
+<Tip>
+  - **Specific over generic.** "A bubble-tea otter" beats "an otter".
+  - **Twist a job, role, or object.** Paperclip assistant, sock elf, microwave companion — the unexpected sticks.
+  - **One vibe.** Cozy, focused, mischievous, heroic. Don't try to be all of them at once.
+  - **Skip clear IP.** Fan art is welcome, but expect takedowns. Original concepts age better.
+</Tip>
+
+## Submission validation rules
+
+The CLI checks these locally before uploading, and the server enforces them too:
+
+- `pet.json` and `spritesheet.webp` (or `.png`) must exist at the folder root.
+- Spritesheet must be at least 256×256 pixels. Recommended size is **1536×1872** (8×9 frame grid).
+- Rate limit: **10 submissions per 24 hours** per user.
+
+If your spritesheet fails the size check, regenerate it in Codex at the recommended dimensions.
+
+## Browser-based submission
+
+If you prefer not to use the CLI, you can submit through the browser at [petdex.crafter.run/submit](https://petdex.crafter.run/submit). Drag your pet folder or zip file into the upload zone — Petdex validates the files locally, previews the sprite, and queues the submission for review.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Install an existing pet from the gallery in under a minute.
+  </Card>
+  <Card title="Submission guide" icon="upload" href="/submission-guide">
+    Full reference for the submission pipeline, validation rules, and review process.
+  </Card>
+</CardGroup>

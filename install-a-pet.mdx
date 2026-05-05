@@ -1,0 +1,168 @@
+---
+title: "Install a Codex pet from Petdex"
+description: "Three ways to install any approved Petdex pet: the CLI, a curl one-liner, or a manual ZIP download. Works on macOS, Linux, and Windows."
+---
+
+Installing a pet from Petdex drops two files — `pet.json` and `spritesheet.webp` (or `spritesheet.png`) — into `~/.codex/pets/<slug>/`. Codex Desktop picks them up automatically on the next launch. There are three ways to install: the Petdex CLI (cross-platform), a shell one-liner (POSIX systems), and a manual ZIP download for everything else.
+
+## Method 1: Petdex CLI
+
+The CLI is the recommended method. It works on macOS, Linux, and Windows and requires no platform-specific tooling beyond Node.js 18 or later.
+
+```bash
+npx petdex install <slug>
+```
+
+Replace `<slug>` with the pet's identifier — for example, `boba` or `kebo`. You can find the slug on any pet's detail page at `petdex.crafter.run/pets/<slug>`.
+
+<Note>
+  The first time you run this, `npx` prompts you to download the `petdex` package. Press `y` to continue, or use `npx -y petdex install <slug>` to skip the confirmation.
+</Note>
+
+If you install pets regularly, a global install removes the `npx` overhead:
+
+<CodeGroup>
+
+```bash npm
+npm install -g petdex
+```
+
+```bash yarn
+yarn global add petdex
+```
+
+</CodeGroup>
+
+After a global install, run `petdex install <slug>` directly.
+
+## Method 2: Shell one-liner (macOS and Linux)
+
+Every pet detail page provides a ready-to-run `curl` command for POSIX systems. The install endpoint generates a shell script on the fly and pipes it directly to `sh`:
+
+```bash
+curl -sSf https://petdex.crafter.run/install/<slug> | sh
+```
+
+The generated script:
+
+1. Sets `set -e` to stop immediately on any error.
+2. Creates `~/.codex/pets/<slug>/` if it doesn't exist.
+3. Downloads `pet.json` and the spritesheet via `curl`.
+4. Prints the install path and instructions for activating inside Codex.
+
+<Warning>
+  Piping a script to `sh` executes it immediately. The Petdex install endpoint only serves scripts for approved pets — all asset URLs are validated against an allowlist before the script is generated. If you prefer to inspect the script first, download it with `curl -sSf https://petdex.crafter.run/install/<slug> > install.sh` and review it before running `sh install.sh`.
+</Warning>
+
+## Method 3: PowerShell (Windows)
+
+On Windows, use PowerShell to run the equivalent install script:
+
+```powershell
+Invoke-Expression (Invoke-WebRequest -Uri "https://petdex.crafter.run/install/<slug>" -UseBasicParsing).Content
+```
+
+The PowerShell script creates `$HOME\.codex\pets\<slug>\`, downloads `pet.json` and the spritesheet using `Invoke-WebRequest`, and prints the activation instructions.
+
+## Method 4: Manual ZIP download
+
+Each pet detail page includes a **Download ZIP** button. The ZIP contains `pet.json` and `spritesheet.webp` (or `.png`) at the root level. Extract it to `~/.codex/pets/<slug>/` manually:
+
+<Tabs>
+  <Tab title="macOS / Linux">
+    ```bash
+    unzip <slug>.zip -d ~/.codex/pets/<slug>/
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Right-click the ZIP in Explorer and choose **Extract All**, then move the contents to `%USERPROFILE%\.codex\pets\<slug>\`.
+  </Tab>
+</Tabs>
+
+## Where files go
+
+All installation methods drop files into the same location:
+
+```
+~/.codex/pets/<slug>/
+├── pet.json
+└── spritesheet.webp   (or spritesheet.png)
+```
+
+On Windows, `~` resolves to `%USERPROFILE%` (typically `C:\Users\<YourName>`).
+
+## Activating inside Codex
+
+After installation, you activate the pet inside Codex Desktop:
+
+<Steps>
+  <Step title="Open Codex settings">
+    Launch Codex Desktop and go to **Settings → Appearance → Pets**.
+  </Step>
+
+  <Step title="Select your pet">
+    Find the pet you installed and click **Select**. If the pet doesn't appear yet, restart Codex so it re-scans `~/.codex/pets/`.
+  </Step>
+
+  <Step title="Wake or tuck away your pet">
+    Use `/pet` in any Codex chat to toggle your pet's visibility — wake it when you want company, tuck it away when you need a distraction-free workspace.
+  </Step>
+</Steps>
+
+## Common install issues
+
+<AccordionGroup>
+  <Accordion title="npx hangs at 'Need to install the following packages'">
+    `npx` is asking you to confirm the package download. Press `y` to continue, or add `-y` to skip the prompt automatically:
+
+    ```bash
+    npx -y petdex install <slug>
+    ```
+  </Accordion>
+
+  <Accordion title="npm ERR! engine Unsupported engine">
+    Your Node.js version is below 18. Upgrade with:
+
+    ```bash
+    nvm install 20
+    nvm use 20
+    ```
+
+    If you don't have `nvm`, download Node.js 20 from [nodejs.org](https://nodejs.org).
+  </Accordion>
+
+  <Accordion title="Network timeout or manifest fetch 5xx">
+    A firewall or proxy may be blocking the request. Set the proxy environment variable before running the command:
+
+    ```bash
+    HTTPS_PROXY=http://your.proxy:port npx petdex install <slug>
+    ```
+  </Accordion>
+
+  <Accordion title="EACCES: permission denied ~/.codex/pets/">
+    The `~/.codex` directory is owned by another user. Fix the ownership:
+
+    ```bash
+    sudo chown -R "$USER" ~/.codex
+    ```
+  </Accordion>
+
+  <Accordion title="Pet doesn't appear in Codex Settings after install">
+    Codex scans `~/.codex/pets/` at startup. Quit Codex completely and relaunch it, then check **Settings → Appearance → Pets** again.
+  </Accordion>
+
+  <Accordion title="curl: Pet not found">
+    The slug doesn't match any approved pet, or the pet was withdrawn. Check the exact slug on [petdex.crafter.run](https://petdex.crafter.run) — slugs are lowercase with hyphens, for example `bubble-otter`.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Explore the gallery" icon="grid" href="/gallery">
+    Find your next pet by kind, vibe, color family, or tag.
+  </Card>
+  <Card title="Create a pet" icon="wand-magic-sparkles" href="/create-a-pet">
+    Generate your own animated companion with the Codex Hatch Pet skill.
+  </Card>
+</CardGroup>

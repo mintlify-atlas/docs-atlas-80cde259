@@ -1,0 +1,63 @@
+---
+title: "Petdex: animated Codex pets for everyone"
+description: "Petdex is the public gallery for Codex-compatible animated pets. Browse, install, and share pixel-art companions directly from your terminal or browser."
+---
+
+Petdex is a community-driven gallery of animated pets designed for [OpenAI Codex](https://openai.com/codex). Every pet in the gallery is reviewed before going live, so you always get polished, working companions. Install one with a single command, submit your own creations, or request pets you'd love to see made.
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Install your first pet in under a minute with the Petdex CLI.
+  </Card>
+  <Card title="Create a pet" icon="wand-magic-sparkles" href="/create-a-pet">
+    Use the Codex Hatch Pet skill to generate your own animated companion.
+  </Card>
+  <Card title="Browse the gallery" icon="grid" href="/gallery">
+    Explore approved pets by kind, vibe, color, and more.
+  </Card>
+  <Card title="CLI reference" icon="terminal" href="/cli/overview">
+    Full reference for the `petdex` CLI — install, submit, and manage pets.
+  </Card>
+</CardGroup>
+
+## How Petdex works
+
+Pets are animated sprite-sheet files paired with a `pet.json` descriptor. The Petdex platform stores approved packs in Cloudflare R2 and serves them through a public manifest API that the CLI and gallery both consume.
+
+<Steps>
+  <Step title="Browse or request a pet">
+    Visit [petdex.crafter.run](https://petdex.crafter.run) to explore the gallery or upvote ideas in the [request queue](/requests).
+  </Step>
+  <Step title="Install via CLI">
+    Run `npx petdex install <slug>` to drop the pet into `~/.codex/pets/<slug>/`. No account needed to install.
+  </Step>
+  <Step title="Activate inside Codex">
+    Go to **Settings → Appearance → Pets** in Codex Desktop and select your new pet. Use `/pet` in any Codex chat to wake or tuck it away.
+  </Step>
+  <Step title="Submit your own">
+    Created something? Run `npx petdex submit ~/.codex/pets/<slug>` to share it with the community.
+  </Step>
+</Steps>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Animated gallery" icon="images">
+    Every pet shows all animation states — idle, active, sleep, and more — before you download.
+  </Card>
+  <Card title="One-command install" icon="download">
+    `npx petdex install <slug>` works on macOS, Linux, and Windows with Node 18+.
+  </Card>
+  <Card title="Community submissions" icon="upload">
+    Submit pets via CLI or browser. Bulk-submit an entire `~/.codex/pets/` directory at once.
+  </Card>
+  <Card title="Pet collections" icon="layer-group">
+    Curated packs group themed pets — holiday sets, character series, and more.
+  </Card>
+  <Card title="Request queue" icon="hand-point-up">
+    Don't see your dream pet? Request it and the community upvotes it to the top.
+  </Card>
+  <Card title="Agent skill" icon="robot">
+    Load the Petdex skill into Claude Code or Codex to install and submit pets using natural language.
+  </Card>
+</CardGroup>

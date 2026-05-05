@@ -1,0 +1,86 @@
+---
+title: "Internationalization (i18n) for contributors"
+description: "Find out where Petdex translation files live, how to add or update a string in any supported locale, and how to run the i18n consistency check."
+---
+
+Petdex serves its UI in three languages. Translation strings live in JSON files under `src/i18n/messages/`. If you add a new UI string or update existing copy, you need to update the relevant message files and verify consistency with the check script.
+
+## Supported locales
+
+| Locale | Language |
+|--------|----------|
+| `en` | English (default) |
+| `es` | Spanish |
+| `zh` | Chinese |
+
+English (`en`) is the default locale. URLs for English content are served without a prefix (e.g., `/gallery`). All other locales use a URL prefix:
+
+| Locale | URL pattern |
+|--------|-------------|
+| `en` | `/gallery` |
+| `es` | `/es/gallery` |
+| `zh` | `/zh/gallery` |
+
+The routing logic is defined in `src/i18n/config.ts`.
+
+## Where messages live
+
+Each locale has its own JSON file in `src/i18n/messages/`:
+
+```
+src/i18n/messages/
+├── en.json   ← English (source of truth)
+├── es.json   ← Spanish
+└── zh.json   ← Chinese
+```
+
+Messages are organized by feature area (e.g., `header`, `home`, `footer`). When you add a new string, add it to all three files to keep them in sync.
+
+## Adding or updating a translation
+
+<Steps>
+  <Step title="Add the string to en.json">
+    Open `src/i18n/messages/en.json` and add your string under the appropriate key group. For example, to add a new header label:
+
+    ```json
+    "header": {
+      "newLabel": "My new label"
+    }
+    ```
+  </Step>
+
+  <Step title="Add the string to es.json and zh.json">
+    Add the same key to `es.json` and `zh.json` with the translated value. If you don't have a translation yet, use the English value as a placeholder and open an issue to track the proper translation.
+
+    ```json
+    "header": {
+      "newLabel": "Mi nueva etiqueta"
+    }
+    ```
+  </Step>
+
+  <Step title="Run the check script">
+    Verify that all locale files are consistent — no missing keys, no extra keys:
+
+    ```bash
+    bun run i18n:check
+    ```
+
+    The script reports any keys that are present in `en.json` but missing from other locales, and any keys in other locales that don't exist in `en.json`. Fix all reported issues before opening a PR.
+  </Step>
+</Steps>
+
+<Note>
+  `en.json` is the source of truth. When in doubt about which keys should exist, refer to the English file and use `bun run i18n:check` to surface any drift.
+</Note>
+
+## Using translations in code
+
+Translations are loaded via `next-intl`. Use the `useTranslations` hook in client components or `getTranslations` in server components, passing the namespace that matches your key group:
+
+```typescript
+const t = useTranslations('header');
+return <span>{t('newLabel')}</span>;
+```
+
+The message key path mirrors the JSON structure: `header.newLabel` maps to `t('newLabel')` when the `header` namespace is loaded.

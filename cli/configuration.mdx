@@ -1,0 +1,61 @@
+---
+title: "Configure the Petdex CLI with environment variables"
+description: "Override PETDEX_URL, CLERK_ISSUER, and CLERK_OAUTH_CLIENT_ID to point the CLI at a non-production Petdex deployment for local development or testing."
+---
+
+The Petdex CLI ships with defaults that point at the production deployment at `https://petdex.crafter.run`. Most users never need to change anything. Environment variable overrides exist for developers running a local or staging Petdex server.
+
+## Environment variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PETDEX_URL` | `https://petdex.crafter.run` | Base URL for all API requests |
+| `CLERK_ISSUER` | `https://clerk.petdex.crafter.run` | OAuth issuer URL for Clerk |
+| `CLERK_OAUTH_CLIENT_ID` | *(baked into the CLI)* | Public OAuth client ID |
+
+Set all three together when pointing at a non-production server. Setting only one or two will produce mismatched auth and API calls.
+
+## How the CLI resolves auth config
+
+On startup, the CLI resolves the OAuth configuration in the following order:
+
+1. **Environment variables** — if both `CLERK_ISSUER` and `CLERK_OAUTH_CLIENT_ID` are set, the CLI uses them immediately without a network request.
+2. **`/api/cli/auth-config` endpoint** — if env vars are absent, the CLI fetches `<PETDEX_URL>/api/cli/auth-config` (with a 3-second timeout). This lets the server push updated OAuth config without requiring a CLI reinstall.
+3. **Baked defaults** — if the endpoint is unreachable or returns an invalid response, the CLI falls back to the values compiled into the binary.
+
+<Info>
+  This resolution order means your CLI continues to work offline and on first run, even before it has connected to the server.
+</Info>
+
+## Point the CLI at a local dev server
+
+Set all three variables when running against a local Petdex instance:
+
+```bash
+PETDEX_URL=http://localhost:3000 \
+CLERK_ISSUER=https://clerk.your-dev-instance.example.com \
+CLERK_OAUTH_CLIENT_ID=your_public_client_id \
+petdex login
+```
+
+Once set, all subsequent commands in that shell session use the overridden URLs:
+
+```bash
+PETDEX_URL=http://localhost:3000 petdex list
+PETDEX_URL=http://localhost:3000 petdex submit ~/.codex/pets/boba
+```
+
+<Warning>
+  Do not use production credentials against a local server. Run `petdex logout` after any test session to clear tokens associated with the dev environment.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Commands" icon="terminal" href="/cli/commands">
+    Full reference for every CLI command.
+  </Card>
+  <Card title="Troubleshooting" icon="circle-exclamation" href="/cli/troubleshooting">
+    Fixes for common failures including auth and network errors.
+  </Card>
+</CardGroup>

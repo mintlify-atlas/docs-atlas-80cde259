@@ -1,0 +1,68 @@
+---
+title: "Petdex leaderboard: top pets and creators by activity"
+description: "See which creators and pets lead the Petdex community across five ranking categories: approved submissions, likes, installs, rising activity, and collectors."
+---
+
+The leaderboard at `/leaderboard` ranks Petdex creators by community activity across five categories. It is updated live — every install, like, and new approval feeds directly into the rankings. You can use the leaderboard to discover active creators, find popular pets, and track your own standing as a contributor.
+
+## What the leaderboard tracks
+
+The leaderboard has five tabs, each ranking creators by a different metric:
+
+<CardGroup cols={2}>
+  <Card title="Most pets" icon="paw-print">
+    Creators ranked by total number of approved pets in the catalog.
+  </Card>
+  <Card title="Most loved" icon="heart">
+    Creators ranked by total likes earned across all their pets.
+  </Card>
+  <Card title="Most installed" icon="terminal">
+    Creators ranked by total CLI installs aggregated across all their pets.
+  </Card>
+  <Card title="Rising" icon="trending-up">
+    Creators with the most pets approved in the last 7 days. A good signal for who is actively shipping.
+  </Card>
+  <Card title="Collectors" icon="layers">
+    Users ranked by the number of unique approved pets they have liked — showing the most engaged fans in the community.
+  </Card>
+</CardGroup>
+
+Each row on the leaderboard also shows secondary stats — total pets, total likes, and total installs — so you can see context beyond just the ranked metric.
+
+## How install count works
+
+Every time someone runs `npx petdex install <slug>`, the CLI sends a fire-and-forget `GET /install/<slug>` request to the Petdex API. The server increments the `installCount` in the `petMetrics` table for that slug. The call is non-blocking — it does not slow down the install itself.
+
+The `petMetrics` table tracks three counters per pet:
+
+| Field | What it counts |
+|---|---|
+| `installCount` | CLI installs via `npx petdex install` |
+| `zipDownloadCount` | Manual ZIP downloads from the pet detail page |
+| `likeCount` | Likes from signed-in users in the gallery |
+
+## How likes work
+
+Any signed-in user can like a pet from the gallery or from a pet detail page. Click the heart icon on a pet card to toggle your like. Likes are stored as a unique pair of `userId` and `petSlug`, so each user can like a given pet once. The `likeCount` in `petMetrics` is updated whenever a like is added or removed.
+
+Likes contribute to two leaderboard rankings: the **Most loved** tab (creator ranking) and the **Collectors** tab (fan ranking).
+
+## Featured pets and the leaderboard
+
+Pets marked as **featured** by Petdex admins appear in the hero section of the home page and at the top of the gallery. Featured status is set independently of leaderboard position — a pet can be featured without being the most-installed, and vice versa.
+
+On the leaderboard, each creator row shows thumbnail previews of their pets. If a creator has set pinned pets on their profile, those appear first in the row thumbnail strip. Otherwise the most recently approved pets are shown.
+
+## Your rank on your profile
+
+If you are in the top 50 creators by approved-pet count, your leaderboard rank appears as a badge on your public profile page at `/u/<handle>`. The badge links to the leaderboard and shows your current position, for example **#3 most pets**.
+
+<Note>
+  Admin accounts are excluded from leaderboard rankings. Pets with a source of `discover` (admin-imported entries that haven't been claimed yet) are also excluded until the original creator claims ownership through `/my-pets`.
+</Note>
+
+## Navigating the leaderboard
+
+Click any tab to switch the ranking metric. The leaderboard loads all five categories at once so switching tabs is instant — no additional network request is made.
+
+Click a creator row to visit their public profile at `/u/<handle>`, where you can browse all their approved pets and see their full stats.

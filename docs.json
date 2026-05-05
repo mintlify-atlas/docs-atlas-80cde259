@@ -1,126 +1,97 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Petdex",
+  "theme": "almond",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#2a3393",
+    "light": "#8e94cc",
+    "dark": "#ced0e5"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/0e9a19fd-2e90-46ca-bf17-f3df8623f754.png",
+  "logo": {
+    "light": "https://media.brand.dev/03f5bb7c-27bf-472b-bafd-104d435b9f30.svg",
+    "dark": "https://media.brand.dev/03f5bb7c-27bf-472b-bafd-104d435b9f30.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/crafter-station/petdex"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/crafter-station/petdex"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
+              "introduction",
               "quickstart",
-              "development"
+              "create-a-pet"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Browsing & Installing",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "gallery",
+              "collections",
+              "install-a-pet"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Submitting Pets",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/components",
-              "essentials/reusable-snippets"
+              "submission-guide",
+              "pet-package-format",
+              "review-process"
             ]
           },
           {
-            "group": "Agent ready",
+            "group": "Community",
             "pages": [
-              "agent-ready/prompt",
-              "agent-ready/visibility",
-              "agent-ready/contextual",
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "accounts-and-profiles",
+              "requests",
+              "leaderboard"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing",
+              "local-development",
+              "i18n"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "CLI Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "CLI",
             "pages": [
-              "api-reference/introduction"
+              "cli/overview",
+              "cli/authentication",
+              "cli/commands",
+              "cli/configuration",
+              "cli/troubleshooting"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "API",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/manifest",
+              "api/submit"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

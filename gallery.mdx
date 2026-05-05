@@ -1,0 +1,126 @@
+---
+title: "Explore the Petdex animated pet gallery"
+description: "Browse 70+ approved animated Codex companions filtered by kind, vibe, color family, and tags. Preview every animation state before you install."
+---
+
+The Petdex gallery at [petdex.crafter.run](https://petdex.crafter.run) is the main catalog of approved animated companions for Codex. Every pet has passed admin review, so everything you see is a complete, working sprite pack ready to install. You can filter by kind, vibe, and color, search by name or tag, and preview all nine animation states before committing to an install.
+
+## Finding a pet
+
+The gallery opens with all approved pets sorted by a curated default order — featured and newer pets appear first. Several filter dimensions let you narrow the list to exactly the kind of companion you want.
+
+### Browse by kind
+
+Every pet belongs to one of three kinds:
+
+| Kind | Description |
+|---|---|
+| `creature` | Animals, monsters, and organic beings |
+| `object` | Inanimate items given personality (a desk lamp, a coffee cup) |
+| `character` | Humanoid or recognizable fictional characters |
+
+Click any kind chip in the filter bar to show only pets in that category.
+
+### Browse by vibe
+
+Vibes describe a pet's personality. Each pet can have one or more vibes. The full set of vibes is:
+
+<CardGroup cols={3}>
+  <Card title="cozy" icon="mug-hot">
+    Warm, restful, and comforting.
+  </Card>
+  <Card title="calm" icon="leaf">
+    Quiet and steady — never overreacts.
+  </Card>
+  <Card title="playful" icon="volleyball">
+    Bouncy and energetic.
+  </Card>
+  <Card title="cheerful" icon="sun">
+    Bright and upbeat.
+  </Card>
+  <Card title="focused" icon="bullseye">
+    Serious, heads-down, task-oriented.
+  </Card>
+  <Card title="mischievous" icon="ghost">
+    Trouble-making and unpredictable.
+  </Card>
+  <Card title="heroic" icon="shield">
+    Bold, protective, and strong.
+  </Card>
+  <Card title="edgy" icon="bolt">
+    Dark, cool, and a little chaotic.
+  </Card>
+  <Card title="mystical" icon="moon">
+    Magical or otherworldly.
+  </Card>
+  <Card title="wholesome" icon="heart">
+    Gentle, kind, and universally likeable.
+  </Card>
+  <Card title="chaotic" icon="shuffle">
+    Unpredictable energy — lawful chaos or full anarchy.
+  </Card>
+  <Card title="melancholic" icon="cloud-rain">
+    Sad, brooding, or quietly introspective.
+  </Card>
+</CardGroup>
+
+Select one or more vibe chips to filter by mood.
+
+### Browse by color family
+
+Every approved pet has a dominant color extracted from its spritesheet. The gallery groups these into twelve color families:
+
+`red` · `orange` · `yellow` · `lime` · `green` · `teal` · `blue` · `indigo` · `purple` · `pink` · `brown` · `neutral`
+
+Click a color swatch in the filter bar to show only pets whose dominant color falls in that family.
+
+### Search by name or tag
+
+The search box at the top of the gallery does a live substring match against pet display names and tags. Type any word — a character name, a theme, an animal — and the gallery updates as you type.
+
+<Tip>
+  Tags like `desk-companion`, `lofi`, or `halloween` often surface themed sets that don't share an obvious kind or vibe. If filters aren't narrowing things down enough, try a tag search.
+</Tip>
+
+## Featured pets
+
+Some pets carry a **featured** flag, set by Petdex admins to highlight particularly polished or popular entries. Featured pets appear at the top of the hero section on the home page, cycling through their animation states. From any featured pet card you can go straight to the detail page or copy the install command.
+
+## Pet detail pages
+
+Clicking a pet card opens its detail page at `/pets/<slug>`. The detail page shows:
+
+- The full animated spritesheet cycling through states automatically
+- The **state viewer**, which lets you click through each of the nine animation states individually
+- Install commands for the CLI, shell one-liner, and PowerShell
+- A **Download ZIP** option to save the pack manually
+- The pet's kind, vibes, tags, and color family
+- Attribution credit to the original creator
+
+### Animation states
+
+The state viewer on each detail page lets you preview every state the pet uses. The nine states defined in the Petdex spec are:
+
+| State | Purpose |
+|---|---|
+| Idle | Neutral breathing and blinking loop |
+| Run Right | Directional locomotion to the right |
+| Run Left | Directional locomotion to the left |
+| Waving | Greeting or attention gesture |
+| Jumping | Anticipation, lift, peak, descent, settle |
+| Failed | Readable error or sad reaction |
+| Waiting | Patient idle variant |
+| Running | Generic in-place run loop |
+| Review | Focused inspecting or thinking loop |
+
+Codex selects the appropriate state automatically based on what's happening in your session.
+
+## Installing from the gallery
+
+Every pet card and detail page shows a ready-to-run install command. Copy it and paste it into your terminal — no account required.
+
+```bash
+npx petdex install <slug>
+```
+
+For full installation options including shell one-liners and ZIP download, see [Install a pet](/install-a-pet).

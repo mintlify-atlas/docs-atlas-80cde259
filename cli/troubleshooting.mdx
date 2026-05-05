@@ -1,0 +1,151 @@
+---
+title: "Troubleshoot Petdex CLI errors and failures"
+description: "Fixes for every known petdex CLI failure: submit errors like 401 and 429, install problems like EACCES and engine warnings, and Windows-specific issues."
+---
+
+Most Petdex CLI errors fall into two categories: submission failures (problems uploading or registering your pet) and install failures (problems downloading pets or running the CLI itself). Use the sections below to find the error you are seeing and apply the fix.
+
+## Submit failures
+
+<AccordionGroup>
+  <Accordion title="Not signed in — no tokens or session expired">
+    `petdex submit` requires authentication. If you have never signed in, or your session expired, the CLI exits with:
+
+    ```
+    × Not signed in. Run petdex login.
+    ```
+
+    Fix: run `petdex login` to start a new session, then retry your submit command.
+  </Accordion>
+
+  <Accordion title="presign 401 — bearer token rejected">
+    Your access token was rejected by the server's identity check. This can happen if your session was invalidated server-side.
+
+    Fix: sign out and back in:
+
+    ```bash
+    petdex logout
+    petdex login
+    ```
+  </Accordion>
+
+  <Accordion title="presign 429 — rate limit exceeded">
+    You have hit the 10 submissions per 24-hour limit. The CLI shows:
+
+    ```
+    × presign 429
+    ```
+
+    Fix: wait 24 hours before submitting again. If you have a legitimate need to submit more than 10 pets, [open a submit-fallback issue](https://github.com/crafter-station/petdex/issues/new?labels=submit-fallback) on GitHub.
+  </Accordion>
+
+  <Accordion title="register 400 invalid_spritesheet — sprite too small">
+    The server rejected the spritesheet because it is smaller than 256×256 pixels.
+
+    Fix: regenerate the spritesheet at the recommended size of **1536×1872** (an 8×9 frame grid). Go back to Codex Desktop, re-run the Hatch Pet skill, and export a larger spritesheet.
+  </Accordion>
+
+  <Accordion title="register 400 missing_field — pet.json or spritesheet missing">
+    The folder or zip you submitted is missing a required file. The CLI shows:
+
+    ```
+    × register 400 missing_field
+    ```
+
+    Fix: inspect your pet folder and confirm it contains both files at the root:
+
+    ```
+    <slug>/
+    ├── pet.json
+    └── spritesheet.webp   (or spritesheet.png)
+    ```
+
+    If either file is missing, re-export the pet from Codex Desktop using the Hatch Pet skill.
+  </Accordion>
+
+  <Accordion title="R2 PUT 403 — presigned URL expired">
+    Presigned upload URLs expire after 60 seconds. If your upload takes longer than that (for example, on a slow connection), the PUT to Cloudflare R2 returns 403.
+
+    Fix: retry the submit command. The CLI requests fresh presigned URLs at the start of each submission attempt.
+  </Accordion>
+</AccordionGroup>
+
+## Install failures
+
+<AccordionGroup>
+  <Accordion title="Hangs at 'Need to install the following packages: petdex@x'">
+    This is not a hang — it is `npx` asking you to confirm the package download before running it.
+
+    Fix: press `y` to continue. To skip this prompt automatically in the future, use the `-y` flag:
+
+    ```bash
+    npx -y petdex install <slug>
+    ```
+  </Accordion>
+
+  <Accordion title="npm ERR! engine Unsupported engine">
+    Your Node.js version is below 18. The Petdex CLI requires Node.js 18 or later.
+
+    Fix: upgrade Node.js. The easiest path is `nvm`:
+
+    ```bash
+    nvm install 20
+    nvm use 20
+    ```
+
+    If you do not have `nvm`, download Node.js 20 from [nodejs.org](https://nodejs.org).
+  </Accordion>
+
+  <Accordion title="manifest fetch 5xx or network timeout">
+    The CLI could not reach `petdex.crafter.run`. This is usually caused by a corporate or national firewall, or a proxy that requires explicit configuration.
+
+    Fix: set the `HTTPS_PROXY` environment variable before the command:
+
+    ```bash
+    HTTPS_PROXY=http://your.proxy:port npx petdex install <slug>
+    ```
+
+    If you are on a restricted network with no proxy available, download the pet manually from the gallery and extract it to `~/.codex/pets/<slug>/`.
+  </Accordion>
+
+  <Accordion title="EACCES: permission denied ~/.codex/pets/">
+    The `~/.codex` directory is owned by another user (often `root` from a previous `sudo` install).
+
+    Fix: transfer ownership back to your current user:
+
+    ```bash
+    sudo chown -R "$USER" ~/.codex
+    ```
+
+    Then retry the install.
+  </Accordion>
+
+  <Accordion title="Windows: 'sh' is not recognized as an internal or external command">
+    This error occurs with CLI versions older than 0.1.1, which used a POSIX shell script for install. Windows has no `sh` by default.
+
+    Fix: upgrade to the latest CLI version, which uses pure Node.js for all file operations and has no shell dependency:
+
+    ```bash
+    npm i -g petdex@latest
+    ```
+
+    Or use `npx` with the latest tag:
+
+    ```bash
+    npx petdex@latest install <slug>
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Still stuck?
+
+If none of the above covers your situation, [open an issue](https://github.com/crafter-station/petdex/issues) on GitHub with the full error output and your Node.js version (`node --version`).
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/cli/authentication">
+    Full details on login, token storage, and auth error messages.
+  </Card>
+  <Card title="Commands" icon="terminal" href="/cli/commands">
+    Syntax reference for every CLI command.
+  </Card>
+</CardGroup>

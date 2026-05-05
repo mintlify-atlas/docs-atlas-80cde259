@@ -1,0 +1,206 @@
+---
+title: "Petdex CLI command reference"
+description: "Syntax, options, arguments, and example output for every petdex CLI command: list, install, submit, login, logout, whoami, and version."
+---
+
+The `petdex` CLI exposes seven commands. All commands accept `--help` for inline usage. Commands that do not require authentication (`list`, `install`, `--version`) work with no setup. `submit` and `whoami` require a prior `petdex login`.
+
+## `petdex list`
+
+Lists every approved pet in the gallery.
+
+```bash
+petdex list
+```
+
+The CLI fetches the `/api/manifest` endpoint and prints each pet as:
+
+```
+  boba                       Boba — by crafter_ada
+  kebo                       Kebo — by pixel_leo
+  bubble-otter               Bubble Otter — by waverly
+```
+
+The slug is left-padded to 26 characters, followed by the display name and submitter credit. After the list, it prints the total count and a reminder to use `petdex install <slug>`.
+
+**Use this command** to discover pet slugs before installing.
+
+---
+
+## `petdex install <slug>`
+
+Downloads a pet and writes it to `~/.codex/pets/<slug>/`.
+
+```bash
+petdex install boba
+```
+
+The CLI:
+
+1. Fetches `/api/manifest` to resolve the slug.
+2. Downloads `pet.json` and `spritesheet.webp` (or `spritesheet.png`) in parallel.
+3. Writes both files to `~/.codex/pets/<slug>/`.
+4. Fires a background install metric (no personal data sent).
+
+Example output:
+
+```
+✓ Installed Boba
+
+┌ Next steps ──────────────────────────────────────────────┐
+│ Path: /Users/you/.codex/pets/boba                        │
+│                                                          │
+│ Activate inside Codex:                                   │
+│   Settings → Appearance → Pets → select Boba            │
+│ Then /pet inside Codex to wake or tuck it away.          │
+└──────────────────────────────────────────────────────────┘
+```
+
+No account is required. Install is fully public.
+
+---
+
+## `petdex submit <path>`
+
+Submits one or more pets to the gallery. Requires authentication.
+
+```bash
+petdex submit <path> [--force]
+```
+
+| Flag | Description |
+| --- | --- |
+| `--force` | Skip duplicate detection and submit all candidates unconditionally |
+
+The CLI accepts three input shapes:
+
+<Tabs>
+  <Tab title="Single folder">
+    Submit one pet from a folder that contains `pet.json` and `spritesheet.webp` (or `.png`) at its root.
+
+    ```bash
+    petdex submit ~/.codex/pets/boba
+    ```
+
+    The folder name is used as the slug hint.
+  </Tab>
+  <Tab title="Single zip">
+    Submit one pet from a `.zip` file. The zip must contain `pet.json` and `spritesheet.webp` (or `.png`) at its root level.
+
+    ```bash
+    petdex submit ~/Downloads/boba.zip
+    ```
+  </Tab>
+  <Tab title="Bulk (parent directory)">
+    Submit every direct subfolder that contains a valid `pet.json`. Each subfolder is treated as a separate pet.
+
+    ```bash
+    petdex submit ~/.codex/pets
+    ```
+
+    The CLI scans one level deep. Subfolders without `pet.json` are silently skipped.
+  </Tab>
+</Tabs>
+
+### What happens during submit
+
+For each pet the CLI:
+
+1. Reads `pet.json` and the spritesheet into memory.
+2. Checks whether you have already submitted a pet with the same slug (unless `--force` is set). If duplicates are found, you choose to skip or resubmit.
+3. Requests presigned upload URLs from the server.
+4. Uploads the zip, spritesheet, and `pet.json` directly to Cloudflare R2.
+5. Registers the submission as `pending` on the server.
+
+A spinner shows progress per pet. After all submissions complete, a summary lists how many succeeded, were skipped, and failed:
+
+```
+3 submitted, 1 skipped, 0 failed.
+Track approval at https://petdex.crafter.run/my-pets — you'll get an email when each pet is reviewed.
+```
+
+If any pets fail, the CLI shows a failure summary with the reason for each one and exits with a non-zero status code.
+
+<Note>
+  Slugs auto-deduplicate server-side (`boba` → `boba-2` → `boba-3`), so you will never get a "slug already taken" error.
+</Note>
+
+### Rate limit
+
+The server enforces a limit of **10 submissions per 24 hours** per user. If you hit the limit, the CLI shows `presign 429`. Wait 24 hours before retrying.
+
+---
+
+## `petdex login`
+
+Signs you in using OAuth 2.0 Authorization Code with PKCE. Opens your browser.
+
+```bash
+petdex login
+```
+
+See [Authentication](/cli/authentication) for the full flow, token storage details, and error messages.
+
+---
+
+## `petdex logout`
+
+Clears your stored credentials from the OS keychain.
+
+```bash
+petdex logout
+```
+
+Output:
+
+```
+✓ Signed out
+```
+
+---
+
+## `petdex whoami`
+
+Prints your signed-in identity. Exits with an error if you are not signed in.
+
+```bash
+petdex whoami
+```
+
+Output:
+
+```
+┌ Signed in ─────────────────┐
+│ user:     user_abc123      │
+│ email:    you@example.com  │
+│ name:     Ada Lovelace     │
+│ username: ada              │
+└────────────────────────────┘
+```
+
+---
+
+## `petdex --version`
+
+Prints the installed CLI version and exits.
+
+```bash
+petdex --version
+petdex -v
+petdex version
+```
+
+All three forms are equivalent.
+
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/cli/authentication">
+    How login works, keychain storage, and error messages.
+  </Card>
+  <Card title="Troubleshooting" icon="circle-exclamation" href="/cli/troubleshooting">
+    Fixes for submit and install failures.
+  </Card>
+</CardGroup>

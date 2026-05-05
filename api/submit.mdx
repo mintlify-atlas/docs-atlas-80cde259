@@ -1,0 +1,313 @@
+---
+title: "Petdex CLI submission API: upload and register pets"
+description: "Reference for the four CLI submission endpoints: presign upload URLs, register a submission, check for duplicates, and fetch OAuth config."
+---
+
+The CLI submission API backs every step of `petdex submit`. You call these endpoints in sequence: get presigned R2 upload URLs, PUT your files directly to Cloudflare R2, register the submission in the database, and optionally pre-check for pets you already own. A separate endpoint returns the OAuth configuration the CLI uses during `petdex login`.
+
+All endpoints except `/api/cli/auth-config` require a Bearer token obtained via `petdex login`. The token is a short-lived Clerk OAuth access token; pass it in the `Authorization` header as shown in each example.
+
+<Info>
+  You do not need to call these endpoints directly. The `petdex submit` command handles the full pipeline automatically. This reference is for integrators and tooling authors.
+</Info>
+
+---
+
+## POST /api/cli/submit
+
+Step 1 of the submission pipeline. Authenticates your token, applies rate limits, and returns three presigned R2 PUT URLs — one each for the zip, spritesheet, and `pet.json`. Upload your files directly to those URLs before calling `/register`.
+
+<Warning>
+  You have 10 submissions per 24 hours. A bulk submission of 5 pets counts as 5 against the limit. Presigning a URL counts against the limit regardless of whether the upload or registration completes.
+</Warning>
+
+```bash curl
+curl -X POST https://petdex.crafter.run/api/cli/submit \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"slugHint": "boba", "petId": "boba", "spritesheetExt": "webp"}'
+```
+
+**Request body**
+
+<ParamField body="slugHint" type="string">
+  Preferred slug for the pet, derived from the folder name or `pet.json` `id`. Lowercased, trimmed, and sanitized to `[a-z0-9-]` server-side. If the slug is already taken, the server appends `-2`, `-3`, etc. at registration time.
+</ParamField>
+
+<ParamField body="petId" type="string">
+  The raw `id` value from `pet.json`. Used as a fallback if `slugHint` is absent.
+</ParamField>
+
+<ParamField body="spritesheetExt" type="string">
+  Spritesheet file extension. Must be `"webp"` or `"png"`. Defaults to `"webp"` if omitted or unrecognized.
+</ParamField>
+
+**Response body**
+
+<ResponseField name="ok" type="boolean" required>
+  `true` when presigned URLs were generated successfully.
+</ResponseField>
+
+<ResponseField name="files" type="object[]" required>
+  Array of three presigned upload slots — one per asset role.
+
+  <Expandable title="file slot properties">
+    <ResponseField name="role" type="string" required>
+      Asset role: `"zip"`, `"sprite"`, or `"petjson"`.
+    </ResponseField>
+
+    <ResponseField name="uploadUrl" type="string" required>
+      Presigned R2 PUT URL. Upload your file with `PUT <uploadUrl>` and the matching `Content-Type`. URLs expire after 60 seconds.
+    </ResponseField>
+
+    <ResponseField name="publicUrl" type="string" required>
+      Permanent public URL where the file will be accessible after the PUT completes. Pass these values to `/register`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="maxBytes" type="number" required>
+  Maximum allowed file size in bytes. Currently `8388608` (8 MB) per file.
+</ResponseField>
+
+**Example response**
+
+```json
+{
+  "ok": true,
+  "files": [
+    {
+      "role": "zip",
+      "uploadUrl": "https://r2.petdex.crafter.run/pets/boba-abc123/zip.zip?X-Amz-Signature=...",
+      "publicUrl": "https://cdn.petdex.crafter.run/pets/boba-abc123/zip.zip"
+    },
+    {
+      "role": "sprite",
+      "uploadUrl": "https://r2.petdex.crafter.run/pets/boba-abc123/sprite.webp?X-Amz-Signature=...",
+      "publicUrl": "https://cdn.petdex.crafter.run/pets/boba-abc123/sprite.webp"
+    },
+    {
+      "role": "petjson",
+      "uploadUrl": "https://r2.petdex.crafter.run/pets/boba-abc123/petjson.json?X-Amz-Signature=...",
+      "publicUrl": "https://cdn.petdex.crafter.run/pets/boba-abc123/petjson.json"
+    }
+  ],
+  "maxBytes": 8388608
+}
+```
+
+---
+
+## POST /api/cli/submit/register
+
+Step 2 of the submission pipeline. After your files are uploaded to R2, call this endpoint to record the submission in the database. The server sets its status to `pending` and sends it to the review queue.
+
+```bash curl
+curl -X POST https://petdex.crafter.run/api/cli/submit/register \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "zipUrl": "https://cdn.petdex.crafter.run/pets/boba-abc123/zip.zip",
+    "spritesheetUrl": "https://cdn.petdex.crafter.run/pets/boba-abc123/sprite.webp",
+    "petJsonUrl": "https://cdn.petdex.crafter.run/pets/boba-abc123/petjson.json",
+    "petId": "boba",
+    "displayName": "Boba",
+    "description": "A cozy bubble tea creature.",
+    "spritesheetWidth": 1536,
+    "spritesheetHeight": 1872
+  }'
+```
+
+**Request body**
+
+<ParamField body="zipUrl" type="string" required>
+  Public URL of the uploaded zip. Use the `publicUrl` from the `"zip"` slot returned by `/api/cli/submit`.
+</ParamField>
+
+<ParamField body="spritesheetUrl" type="string" required>
+  Public URL of the uploaded spritesheet. Use the `publicUrl` from the `"sprite"` slot.
+</ParamField>
+
+<ParamField body="petJsonUrl" type="string" required>
+  Public URL of the uploaded `pet.json`. Use the `publicUrl` from the `"petjson"` slot.
+</ParamField>
+
+<ParamField body="petId" type="string" required>
+  The raw `id` from `pet.json`. Used to derive the slug on the server.
+</ParamField>
+
+<ParamField body="displayName" type="string" required>
+  Human-readable name for the pet. Taken from the `displayName` field in `pet.json`.
+</ParamField>
+
+<ParamField body="description" type="string" required>
+  Short description of the pet. Taken from `pet.json`. Falls back to `"A Codex-compatible digital pet."` if the field is blank.
+</ParamField>
+
+<ParamField body="spritesheetWidth" type="number" required>
+  Width of the spritesheet in pixels, parsed from the image binary. Example: `1536`.
+</ParamField>
+
+<ParamField body="spritesheetHeight" type="number" required>
+  Height of the spritesheet in pixels, parsed from the image binary. Example: `1872`.
+</ParamField>
+
+**Response body** (HTTP 201)
+
+<ResponseField name="ok" type="boolean" required>
+  `true` on success.
+</ResponseField>
+
+<ResponseField name="id" type="string" required>
+  Database ID of the new submission record.
+</ResponseField>
+
+<ResponseField name="slug" type="string" required>
+  The slug assigned to your pet. If your preferred slug was taken, the server appended a number (e.g., `"boba-2"`).
+</ResponseField>
+
+**Example response**
+
+```json
+{
+  "ok": true,
+  "id": "clx9k2z0f0000abcdef123456",
+  "slug": "boba"
+}
+```
+
+---
+
+## POST /api/cli/submit/check
+
+Pre-flight check that runs before any uploads. Given a list of candidate pets, returns only the ones already owned by the authenticated user. The CLI uses this to offer a "skip duplicates" option in bulk submissions.
+
+<Note>
+  Ownership is scoped to your account. This endpoint will not flag a pet just because another user submitted something with the same name.
+</Note>
+
+```bash curl
+curl -X POST https://petdex.crafter.run/api/cli/submit/check \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"candidates": [{"petId": "boba", "slugHint": "boba"}]}'
+```
+
+**Request body**
+
+<ParamField body="candidates" type="object[]" required>
+  List of candidate pets to check. Maximum 100 items.
+
+  <Expandable title="candidate properties">
+    <ParamField body="petId" type="string">
+      The raw `id` from `pet.json`.
+    </ParamField>
+
+    <ParamField body="slugHint" type="string">
+      The sanitized slug derived from the folder name or `petId`. The server uses whichever of `petId` or `slugHint` is non-empty for the lookup.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+**Response body**
+
+<ResponseField name="ok" type="boolean" required>
+  `true` when the check completed successfully.
+</ResponseField>
+
+<ResponseField name="existing" type="object[]" required>
+  Pets from your candidates list that you have already submitted. Only pets owned by the authenticated user appear here.
+
+  <Expandable title="existing pet properties">
+    <ResponseField name="slug" type="string" required>
+      The slug the pet was registered under.
+    </ResponseField>
+
+    <ResponseField name="displayName" type="string" required>
+      Display name of the pet as stored in the database.
+    </ResponseField>
+
+    <ResponseField name="status" type="string" required>
+      Current review status: `"pending"`, `"approved"`, or `"rejected"`.
+    </ResponseField>
+
+    <ResponseField name="createdAt" type="string" required>
+      ISO 8601 timestamp of when the submission was created.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+**Example response**
+
+```json
+{
+  "ok": true,
+  "existing": [
+    {
+      "slug": "boba",
+      "displayName": "Boba",
+      "status": "approved",
+      "createdAt": "2025-04-01T10:30:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+## GET /api/cli/auth-config
+
+Returns the Clerk OAuth configuration the CLI uses to initiate the PKCE login flow. No authentication required. The CLI calls this at the start of `petdex login` so that OAuth credentials can be rotated server-side without requiring every user to update the CLI.
+
+```bash curl
+curl https://petdex.crafter.run/api/cli/auth-config
+```
+
+**Response headers**
+
+```
+Cache-Control: public, max-age=60, s-maxage=300
+```
+
+**Response body**
+
+<ResponseField name="issuer" type="string" required>
+  The Clerk OAuth issuer URL. Example: `"https://clerk.petdex.crafter.run"`.
+</ResponseField>
+
+<ResponseField name="clientId" type="string" required>
+  The public OAuth client ID for the CLI application.
+</ResponseField>
+
+<ResponseField name="scopes" type="string[]" required>
+  The OAuth scopes the CLI requests. Default: `["profile", "email", "openid", "offline_access"]`.
+</ResponseField>
+
+**Example response**
+
+```json
+{
+  "issuer": "https://clerk.petdex.crafter.run",
+  "clientId": "LcThwEayl6KAA1Qm",
+  "scopes": ["profile", "email", "openid", "offline_access"]
+}
+```
+
+<Tip>
+  You can override the issuer and client ID the CLI uses by setting the `CLERK_ISSUER` and `CLERK_OAUTH_CLIENT_ID` environment variables. When both are set, the CLI skips the `/api/cli/auth-config` fetch entirely.
+</Tip>
+
+---
+
+## Error responses
+
+All authenticated endpoints return the same error shapes:
+
+| Status | Body | Meaning |
+|--------|------|---------|
+| `400` | `{ "error": "invalid_json" }` | Request body could not be parsed |
+| `400` | `{ "error": "invalid_slug_hint" }` | `slugHint` resolved to an empty string after sanitization |
+| `400` | `{ "error": "too_many_candidates", "max": 100 }` | More than 100 candidates in a single check request |
+| `401` | `{ "error": "unauthorized" }` | Missing or invalid Bearer token |
+| `429` | `{ "error": "rate_limited" }` | IP-level or per-user rate limit exceeded |
+| `429` | `{ "error": "rate_limited", "message": "...", "retryAfter": <timestamp> }` | Submission quota (10/24h) exhausted |

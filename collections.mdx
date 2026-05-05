@@ -1,0 +1,82 @@
+---
+title: "Themed pet collections on Petdex"
+description: "Collections are admin-curated groups of thematically related Codex pets. Browse them at /collections, or request that your pet be added to one."
+---
+
+Collections group related pets into a single browseable set. Instead of filtering the full gallery for pets that share a theme or creator, you open a collection and see every member in one place. Collections are hand-curated by Petdex admins, but any pet owner can request that their approved pet be added to a collection where it fits.
+
+## What a collection contains
+
+Each collection has:
+
+- A **title** and **description** that explain the theme or IP.
+- A **cover pet** used as the collection's visual hero.
+- An optional **external URL** linking to the collection's IP or creator site.
+- An ordered list of approved pets, each with a position in the set.
+- An optional **owner** — a Petdex creator who maintains the collection.
+
+Featured collections also appear on the Petdex home page, displayed as a three-card strip before the main gallery.
+
+## Browsing collections
+
+Visit [petdex.crafter.run/collections](https://petdex.crafter.run/collections) to see all featured collections. Each card shows:
+
+- The collection's cover animation (cycling through pet states)
+- Title, description, and pet count
+- A link to the creator's profile if the collection has an owner
+- A link to the external IP site if one is set
+
+Click any collection card to open the full set and browse its members. From there you can install individual pets the same way you would from the main gallery.
+
+<Info>
+  The home page shows three hand-picked collections — GRAYCRAFT, Meme Lords, and Anime Heroes — as a featured strip. The full list at `/collections` includes all featured collections.
+</Info>
+
+## Requesting a pet be added to a collection
+
+If you have an approved pet that belongs in an existing collection, you can submit a request. Admins review every request before a pet is added — the process keeps collections high quality and prevents duplicates.
+
+<Steps>
+  <Step title="Make sure your pet is approved">
+    Only approved pets can be added to collections. If your pet is still in review, wait for the approval notification before submitting a request.
+  </Step>
+
+  <Step title="Go to the Requests page">
+    Navigate to [petdex.crafter.run/requests](https://petdex.crafter.run/requests) and open the **Request a collection** form. Describe the collection you want your pet added to by name, and explain why it's a good fit.
+
+    <Note>
+      Collection addition requests and new pet requests share the same `/requests` page. Use the **Collection** type when submitting a collection request.
+    </Note>
+  </Step>
+
+  <Step title="Submit the request">
+    Fill in the collection name, your pet's slug, and an optional note explaining the connection. Click **Request collection**. Your request enters the queue with a `pending` status.
+  </Step>
+
+  <Step title="Wait for admin review">
+    An admin reviews your request and either approves or rejects it. You'll receive a notification when a decision is made.
+
+    - If **approved**, your pet is added to the collection at the next available position.
+    - If **rejected**, you'll receive a reason. You can revise your case and re-submit once a decision is recorded.
+  </Step>
+</Steps>
+
+## How the request lifecycle works
+
+Collection requests follow the same approval flow as pet submissions:
+
+| Status | Meaning |
+|---|---|
+| `pending` | Submitted and waiting for admin review |
+| `approved` | Admin accepted the request; pet added to the collection |
+| `rejected` | Admin declined, with an optional reason |
+
+A `pending` request locks the pet–collection pair: you can't submit a second request for the same pet to the same collection while one is still open. Once a decision is recorded (either `approved` or `rejected`), the lock clears and you can re-submit if needed.
+
+<Warning>
+  Only the pet's owner can request it be added to a collection. Admin re-checks ownership at approval time, so a transfer between the request and the decision does not bypass the check.
+</Warning>
+
+## Requesting a brand-new collection
+
+If you want an entirely new collection created — for example, a set of pets from a specific franchise or creator — submit a **Collection** request on the [/requests](https://petdex.crafter.run/requests) page. Describe the set you want: the IP or brand name, what pets should belong together, and any relevant external links. Admins prioritize collection requests with high upvotes.

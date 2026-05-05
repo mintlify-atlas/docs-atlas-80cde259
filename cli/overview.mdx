@@ -1,0 +1,73 @@
+---
+title: "Petdex CLI overview and installation guide"
+description: "Learn what the petdex CLI does, how to install it with npx or npm globally, the Node 18+ requirement, and a summary of all available commands."
+---
+
+The `petdex` CLI is your terminal interface to the Petdex gallery. It lets you browse approved pets, install them directly into your Codex setup, and submit your own creations — all without leaving the command line. Authentication is only required for `petdex submit`; browsing and installing are fully public.
+
+## Install
+
+<Tabs>
+  <Tab title="One-shot (npx)">
+    Run any command directly with `npx` — no global install needed. The package is cached after the first download.
+
+    ```bash
+    npx petdex --help
+    ```
+
+    <Note>
+      The first time you run this, `npx` asks you to confirm the package download. Press `y` to continue, or use `npx -y petdex <command>` to skip the prompt automatically.
+    </Note>
+  </Tab>
+  <Tab title="Global install">
+    Install globally for instant invocation and a cleaner shell experience.
+
+    ```bash
+    npm install -g petdex
+    ```
+
+    After a global install, all commands work without the `npx` prefix:
+
+    ```bash
+    petdex list
+    petdex install boba
+    ```
+  </Tab>
+</Tabs>
+
+## System requirements
+
+- **Node.js 18 or later** — the CLI uses native `fetch`, `fs/promises`, and other APIs that require Node 18+.
+- **Bun** — also supported as a drop-in runtime.
+- No native dependencies. The CLI bundles `@clack/prompts`, `picocolors`, and `jszip` into a single JS file, so there is no separate dependency-install step on your machine.
+
+## Commands at a glance
+
+| Command | Requires auth | Description |
+| --- | --- | --- |
+| `petdex list` | No | List all approved pets in the gallery |
+| `petdex install <slug>` | No | Download a pet into `~/.codex/pets/<slug>/` |
+| `petdex submit <path>` | Yes | Submit a pet folder, zip, or bulk directory |
+| `petdex login` | — | Sign in via OAuth PKCE browser flow |
+| `petdex logout` | — | Clear stored credentials |
+| `petdex whoami` | Yes | Show your signed-in identity |
+| `petdex --version` | No | Print the CLI version |
+
+For detailed syntax, flags, and output examples for each command, see [Commands](/cli/commands).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Commands" icon="terminal" href="/cli/commands">
+    Full syntax, options, and example output for every command.
+  </Card>
+  <Card title="Authentication" icon="key" href="/cli/authentication">
+    How login works, where tokens are stored, and how to sign out.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/cli/configuration">
+    Environment variables for pointing the CLI at a non-production server.
+  </Card>
+  <Card title="Troubleshooting" icon="circle-exclamation" href="/cli/troubleshooting">
+    Fixes for common install and submit failures.
+  </Card>
+</CardGroup>

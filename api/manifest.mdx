@@ -1,0 +1,223 @@
+---
+title: "Petdex manifest API: list all approved pets"
+description: "Reference for GET /api/manifest (public, slim) and GET /api/manifest/full (authenticated). Both return approved pets with asset URLs for installs and tooling."
+---
+
+The manifest API gives you a snapshot of every approved pet in the gallery. The slim endpoint at `/api/manifest` is public and returns only the fields the CLI needs to run `petdex install`. The full endpoint at `/api/manifest/full` is authenticated and adds richer metadata — descriptions, tags, vibes, and pre-built install commands — for use in tooling, integrations, or dashboards.
+
+## GET /api/manifest
+
+Returns a slim list of all approved pets. No authentication required. The response is cached at the edge for up to 60 seconds.
+
+```bash curl
+curl https://petdex.crafter.run/api/manifest
+```
+
+**Response headers**
+
+```
+Cache-Control: public, max-age=60, s-maxage=60
+```
+
+**Response body**
+
+<ResponseField name="generatedAt" type="string" required>
+  ISO 8601 timestamp of when the response was generated. Example: `"2025-05-05T12:00:00.000Z"`.
+</ResponseField>
+
+<ResponseField name="total" type="number" required>
+  Total number of approved pets in the response.
+</ResponseField>
+
+<ResponseField name="pets" type="object[]" required>
+  Array of approved pet objects.
+
+  <Expandable title="pet object properties">
+    <ResponseField name="slug" type="string" required>
+      URL-safe identifier for the pet. Use this as the argument to `petdex install`.
+    </ResponseField>
+
+    <ResponseField name="displayName" type="string" required>
+      Human-readable name shown in the gallery and CLI output.
+    </ResponseField>
+
+    <ResponseField name="kind" type="string" required>
+      Pet category. Example: `"creature"`.
+    </ResponseField>
+
+    <ResponseField name="submittedBy" type="string | null" required>
+      Display name of the submitter, or `null` for curated pets without a credited author.
+    </ResponseField>
+
+    <ResponseField name="spritesheetUrl" type="string" required>
+      Public URL of the spritesheet image (`.webp` or `.png`). The CLI downloads this file when installing.
+    </ResponseField>
+
+    <ResponseField name="petJsonUrl" type="string" required>
+      Public URL of the `pet.json` file. The CLI downloads this file when installing.
+    </ResponseField>
+
+    <ResponseField name="zipUrl" type="string | null" required>
+      Public URL of the asset bundle zip, or `null` if no zip has been generated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+**Example response**
+
+```json
+{
+  "generatedAt": "2025-05-05T12:00:00.000Z",
+  "total": 42,
+  "pets": [
+    {
+      "slug": "boba",
+      "displayName": "Boba",
+      "kind": "creature",
+      "submittedBy": "username",
+      "spritesheetUrl": "https://cdn.petdex.crafter.run/pets/boba/spritesheet.webp",
+      "petJsonUrl": "https://cdn.petdex.crafter.run/pets/boba/pet.json",
+      "zipUrl": "https://cdn.petdex.crafter.run/pets/boba/boba.zip"
+    }
+  ]
+}
+```
+
+---
+
+## GET /api/manifest/full
+
+Returns the same list of approved pets with additional fields for display, tooling, and automation. Requires a valid Clerk session cookie (sign in to the Petdex web app first).
+
+<Warning>
+  This endpoint requires authentication. Requests without a valid session return `401 { "error": "unauthorized" }`. It is not intended for use with CLI bearer tokens — use the session-based Clerk authentication from the browser.
+</Warning>
+
+```bash curl
+curl https://petdex.crafter.run/api/manifest/full \
+  -H "Cookie: __session=<your-clerk-session-cookie>"
+```
+
+**Response headers**
+
+```
+Cache-Control: private, max-age=30
+```
+
+**Response body**
+
+<ResponseField name="generatedAt" type="string" required>
+  ISO 8601 timestamp of when the response was generated.
+</ResponseField>
+
+<ResponseField name="total" type="number" required>
+  Total number of approved pets.
+</ResponseField>
+
+<ResponseField name="featured" type="number" required>
+  Number of pets marked as featured.
+</ResponseField>
+
+<ResponseField name="allPetsPackPath" type="string" required>
+  Public URL of the all-pets bundle zip.
+</ResponseField>
+
+<ResponseField name="pets" type="object[]" required>
+  Array of approved pet objects with full metadata.
+
+  <Expandable title="pet object properties">
+    <ResponseField name="slug" type="string" required>
+      URL-safe identifier.
+    </ResponseField>
+
+    <ResponseField name="displayName" type="string" required>
+      Human-readable name.
+    </ResponseField>
+
+    <ResponseField name="description" type="string" required>
+      Short description of the pet.
+    </ResponseField>
+
+    <ResponseField name="kind" type="string" required>
+      Pet category. Example: `"creature"`.
+    </ResponseField>
+
+    <ResponseField name="vibes" type="string[]" required>
+      Array of mood or personality tags. Example: `["calm", "playful"]`.
+    </ResponseField>
+
+    <ResponseField name="tags" type="string[]" required>
+      Array of searchable keyword tags.
+    </ResponseField>
+
+    <ResponseField name="featured" type="boolean" required>
+      Whether the pet is promoted on the gallery home page.
+    </ResponseField>
+
+    <ResponseField name="source" type="string" required>
+      Origin of the pet. `"community"` for user submissions, `"curated"` for official pets.
+    </ResponseField>
+
+    <ResponseField name="submittedBy" type="string | null" required>
+      Display name of the submitter, or `null` for uncredited curated pets.
+    </ResponseField>
+
+    <ResponseField name="installCommand" type="string" required>
+      Ready-to-run shell install command. Example: `"curl -sSf https://petdex.crafter.run/install/boba | sh"`.
+    </ResponseField>
+
+    <ResponseField name="pageUrl" type="string" required>
+      URL of the pet's gallery detail page. Example: `"https://petdex.crafter.run/pets/boba"`.
+    </ResponseField>
+
+    <ResponseField name="spritesheetUrl" type="string" required>
+      Public URL of the spritesheet image.
+    </ResponseField>
+
+    <ResponseField name="petJsonUrl" type="string" required>
+      Public URL of the `pet.json` file.
+    </ResponseField>
+
+    <ResponseField name="zipUrl" type="string | null" required>
+      Public URL of the asset zip, or `null` if unavailable.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+**Example response**
+
+```json
+{
+  "generatedAt": "2025-05-05T12:00:00.000Z",
+  "total": 42,
+  "featured": 6,
+  "allPetsPackPath": "https://cdn.petdex.crafter.run/packs/all-pets.zip",
+  "pets": [
+    {
+      "slug": "boba",
+      "displayName": "Boba",
+      "description": "A cozy bubble tea creature that wiggles its straw when happy.",
+      "kind": "creature",
+      "vibes": ["calm", "cute"],
+      "tags": ["food", "bubble-tea"],
+      "featured": true,
+      "source": "community",
+      "submittedBy": "username",
+      "installCommand": "curl -sSf https://petdex.crafter.run/install/boba | sh",
+      "pageUrl": "https://petdex.crafter.run/pets/boba",
+      "spritesheetUrl": "https://cdn.petdex.crafter.run/pets/boba/spritesheet.webp",
+      "petJsonUrl": "https://cdn.petdex.crafter.run/pets/boba/pet.json",
+      "zipUrl": "https://cdn.petdex.crafter.run/pets/boba/boba.zip"
+    }
+  ]
+}
+```
+
+---
+
+## Error responses
+
+| Status | Body | Meaning |
+|--------|------|---------|
+| `401` | `{ "error": "unauthorized" }` | No valid session (full endpoint only) |
+| `429` | — | Too many requests |
